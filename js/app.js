@@ -683,6 +683,60 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // --- Cloud Sync ---
+    const btnSyncCloud = document.getElementById('btn-sync-cloud');
+    const inputSyncKey = document.getElementById('cloud-sync-key');
+    const statusSyncCloud = document.getElementById('cloud-sync-status');
+
+    if (inputSyncKey) {
+        inputSyncKey.value = window.db.cloudSyncKey || '';
+    }
+
+    if (btnSyncCloud && inputSyncKey) {
+        btnSyncCloud.addEventListener('click', () => {
+            if (window.db.cloudConnected) {
+                window.db.disconnectCloud();
+                inputSyncKey.value = '';
+                alert('클라우드 연결이 해제되었습니다. 이제부터는 이 브라우저에만 저장됩니다.');
+            } else {
+                const key = inputSyncKey.value.trim();
+                if (key) {
+                    window.db.connectCloud(key);
+                } else {
+                    alert('연결할 싱크 키(비밀 암호)를 입력해주세요.');
+                }
+            }
+        });
+    }
+
+    window.onCloudStatusChange = function (connected, message) {
+        if (!statusSyncCloud || !btnSyncCloud) return;
+        if (connected) {
+            statusSyncCloud.innerHTML = `<span style="color: var(--success); font-weight:bold;">●</span> 클라우드 DB에 실시간 동기화 중입니다. (키: ${window.db.cloudSyncKey})`;
+            btnSyncCloud.textContent = "연결 해제";
+            btnSyncCloud.classList.remove('btn-primary');
+            btnSyncCloud.classList.add('btn-secondary');
+        } else {
+            statusSyncCloud.innerHTML = `<span style="color: var(--danger);">●</span> 현재 로컬 브라우저에만 저장중입니다. ${message ? '(' + message + ')' : ''}`;
+            btnSyncCloud.textContent = "연결 및 동기화";
+            btnSyncCloud.classList.remove('btn-secondary');
+            btnSyncCloud.classList.add('btn-primary');
+        }
+    };
+
+    window.onCloudDataUpdate = function () {
+        console.log("Cloud data updated, re-rendering...");
+        renderDashboard();
+        renderDefinitionsList();
+        renderReactionsList();
+        initAiChat();
+    };
+
+    // Initial status check
+    if (window.db.cloudConnected) {
+        window.onCloudStatusChange(true);
+    }
+
     // --- AI Chat Logic ---
     const chatMessages = document.getElementById('chat-messages');
     const chatTextarea = document.getElementById('chat-textarea');

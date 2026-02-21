@@ -46,7 +46,26 @@ const defaultReactions = [
 class DataManager {
     constructor() {
         this.STORAGE_KEY = '4up_saju_data';
+        this.cloudSyncKey = localStorage.getItem('4up_cloud_sync_key') || '';
+        this.cloudConnected = false;
+        this.unsubscribe = null;
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDmScZRZOCpIzyuGityxuN7lsFhCTBxusE",
+            authDomain: "sin2sin-b6121.firebaseapp.com",
+            projectId: "sin2sin-b6121",
+            storageBucket: "sin2sin-b6121.firebasestorage.app",
+            messagingSenderId: "1071086806004",
+            appId: "1:1071086806004:web:9c12b9a834d21610fdcfa1"
+        };
+        firebase.initializeApp(firebaseConfig);
+        this.fs = firebase.firestore();
+
         this.loadData();
+
+        if (this.cloudSyncKey) {
+            this.connectCloud(this.cloudSyncKey);
+        }
     }
 
     loadData() {
@@ -67,6 +86,57 @@ class DataManager {
 
     saveData() {
         localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.data));
+        this.saveToCloud();
+    }
+
+    saveToCloud() {
+        if (!this.cloudConnected || !this.cloudSyncKey) return;
+        this.fs.collection('users').doc(this.cloudSyncKey).set({
+            appData: JSON.stringify(this.data),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(err => {
+            console.error("Error saving to cloud", err);
+        });
+    }
+
+    connectCloud(key) {
+        if (!key) return;
+        this.cloudSyncKey = key;
+        localStorage.setItem('4up_cloud_sync_key', key);
+        this.cloudConnected = true;
+
+        const docRef = this.fs.collection('users').doc(key);
+
+        if (this.unsubscribe) this.unsubscribe();
+
+        this.unsubscribe = docRef.onSnapshot((doc) => {
+            if (doc.exists) {
+                const cloudData = doc.data().appData;
+                if (cloudData) {
+                    this.data = JSON.parse(cloudData);
+                    localStorage.setItem(this.STORAGE_KEY, cloudData);
+                    if (window.onCloudDataUpdate) window.onCloudDataUpdate();
+                }
+            } else {
+                // Not found on cloud, push my local data
+                this.saveToCloud();
+            }
+            if (window.onCloudStatusChange) window.onCloudStatusChange(true);
+        }, (error) => {
+            console.error("Firestore sync error:", error);
+            if (window.onCloudStatusChange) window.onCloudStatusChange(false, error.message);
+        });
+    }
+
+    disconnectCloud() {
+        if (this.unsubscribe) {
+            this.unsubscribe();
+            this.unsubscribe = null;
+        }
+        this.cloudConnected = false;
+        this.cloudSyncKey = '';
+        localStorage.removeItem('4up_cloud_sync_key');
+        if (window.onCloudStatusChange) window.onCloudStatusChange(false, 'Disconnected');
     }
 
     resetData() {
