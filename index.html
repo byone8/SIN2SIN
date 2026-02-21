@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sin2sin</title>
+    <meta name="description" content="나의 사주를 알아가며 나를 업그레이드 시키는 포터블 웹 애플리케이션">
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Top Navigation -->
+        <nav class="top-nav">
+            <div class="logo" style="cursor: pointer;" onclick="location.reload();">
+                <span style="letter-spacing: 2px;">SIN2SIN</span>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-target="dashboard">
+                    <i class="fa-solid fa-house"></i> <span>Dashboard</span>
+                </li>
+                <li data-target="definitions">
+                    <i class="fa-solid fa-book"></i> <span>Definitions</span>
+                </li>
+                <li data-target="reactions">
+                    <i class="fa-solid fa-bolt"></i> <span>Reactions</span>
+                </li>
+                <li data-target="ai-chat">
+                    <i class="fa-solid fa-robot"></i> <span>AI Mentor</span>
+                </li>
+                <li data-target="settings">
+                    <i class="fa-solid fa-gear"></i> <span>Settings</span>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header (Hidden) -->
+            <header class="top-header" style="display: none;">
+                <h1 id="page-title">Dashboard</h1>
+                <div class="user-info"></div>
+            </header>
+
+            <!-- Dashboard View -->
+            <section id="dashboard" class="view-section active">
+                <div class="matrix-container" id="dashboard-matrix">
+                    <!-- Cards will be injected by JS -->
+                </div>
+            </section>
+
+            <!-- Definitions View -->
+            <section id="definitions" class="view-section">
+                <div class="section-header">
+                    <h2>사주 기능 정의</h2>
+                </div>
+
+                <div class="definitions-grid">
+                    <!-- Removed Tabs -->
+
+                    <div id="definitions-container"
+                        style="display:flex; flex-direction:column; gap:32px; margin-top: 20px;">
+                        <!-- Separate category tables injected by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reactions & Upgrades View -->
+            <section id="reactions" class="view-section">
+                <div class="section-header">
+                    <h2>상황별 반응 & 업그레이드</h2>
+                    <button class="btn btn-primary" id="btn-add-reaction"><i class="fa-solid fa-plus"></i> 반응
+                        기록하기</button>
+                </div>
+
+                <div class="reactions-filter">
+                    <button class="filter-btn active" data-filter="testing">내것화중</button>
+                    <button class="filter-btn" data-filter="fail">대기</button>
+                    <button class="filter-btn" data-filter="success">성공!</button>
+                    <button class="filter-btn" data-filter="all">전체보기</button>
+                </div>
+
+                <div id="reactions-container" style="display:flex; flex-direction:column; gap:32px; margin-top: 20px;">
+                    <!-- Separate category tables injected by JS -->
+                </div>
+            </section>
+
+            <!-- AI Chat View -->
+            <section id="ai-chat" class="view-section" style="height: calc(100vh - 100px);">
+                <div class="chat-split-container" style="display: flex; gap: 24px; height: 100%;">
+                    <!-- Left: Chat Area -->
+                    <div class="chat-left glass"
+                        style="flex: 2; display: flex; flex-direction: column; overflow: hidden; position: relative;">
+                        <!-- Messages Area -->
+                        <div id="chat-messages"
+                            style="flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+                            <div class="chat-message ai">
+                                <div class="msg-bubble">안녕하세요! 저는 회원님의 사주 데이터를 기반으로 조언하는 AI 멘토입니다. 무엇이든 물어보세요.</div>
+                            </div>
+                        </div>
+
+                        <!-- Input Area -->
+                        <div class="chat-input-area"
+                            style="padding: 16px; border-top: 1px solid var(--glass-border); display: flex; gap: 12px; background: rgba(0,0,0,0.2);">
+                            <textarea id="chat-textarea" class="glass-input"
+                                placeholder="여기에 질문을 입력하세요... (Shift+Enter로 줄바꿈, Enter로 전송)"
+                                style="resize: none; height: 50px; flex: 1; padding-top: 14px;"></textarea>
+                            <button id="btn-send-chat" class="btn btn-primary"
+                                style="align-self: flex-end; height: 50px; width: 60px;"><i
+                                    class="fa-solid fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Context Summary -->
+                    <div class="chat-right glass"
+                        style="flex: 1; display: flex; flex-direction: column; padding: 24px; overflow-y: auto;">
+                        <h3 style="margin-bottom: 16px; font-size: 1.1rem; color: var(--accent);"><i
+                                class="fa-solid fa-clipboard-user"></i> 내 사주 요약 상태</h3>
+                        <div id="ai-context-panel"
+                            style="font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary);">
+                            <!-- Injected via JS -->
+                            분석 중...
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section id="settings" class="view-section">
+                <div class="settings-card glass">
+                    <h2>Data Management</h2>
+
+                    <div class="form-group" style="margin-top: 24px;">
+                        <label for="gemini-api-key" style="color:var(--warning);"><i class="fa-solid fa-key"></i> Gemini
+                            API Key (AI 멘토용)</label>
+                        <div style="display: flex; gap: 12px; margin-bottom: 8px;">
+                            <input type="password" id="gemini-api-key" class="glass-input"
+                                placeholder="AI Key 를 입력하세요 (선택사항)">
+                            <select id="gemini-model" class="glass-input" style="width: auto; max-width: 150px;">
+                                <option value="gemini-3-flash-preview">Gemini 3 Flash (미리보기)</option>
+                                <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                                <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                            </select>
+                            <button class="btn btn-primary" id="btn-save-apikey" style="white-space:nowrap;">저장</button>
+                        </div>
+                        <p style="font-size:0.8rem; margin-top:8px; opacity:0.6;">* 저장된 키는 브라우저 내부(localStorage)에만 안전하게
+                            보관됩니다.</p>
+                    </div>
+
+                    <div class="settings-actions"
+                        style="margin-top: 24px; border-top: 1px solid var(--glass-border); padding-top: 24px;">
+                        <button class="btn btn-secondary" id="btn-export">
+                            <i class="fa-solid fa-download"></i> 백업 (.json)
+                        </button>
+
+                        <div class="import-wrapper">
+                            <label for="import-file" class="btn btn-secondary">
+                                <i class="fa-solid fa-upload"></i> 복원 (.json)
+                            </label>
+                            <input type="file" id="import-file" accept=".json" style="display:none">
+                        </div>
+                    </div>
+
+                    <div class="danger-zone mt-4 border-t pt-4">
+                        <h3 class="text-danger"><i class="fa-solid fa-triangle-exclamation"></i> Data Reset</h3>
+                        <button class="btn btn-danger" id="btn-reset" style="margin-top: 12px;">
+                            <i class="fa-solid fa-trash"></i> 전체 리셋
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals (Removed: Now using one-page inline editing) -->
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
